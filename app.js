@@ -37,8 +37,6 @@ const store = MongoStore.create({
         algorithm: "aes-256-gcm",
     },
     touchAfter: 24 * 3600,
-    serialize: JSON.stringify,
-    unserialize: (session) => session,
 });
 
 store.on("error",(err)=>{
