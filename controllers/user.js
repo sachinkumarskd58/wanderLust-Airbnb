@@ -4,7 +4,7 @@ module.exports.renderSignupForm= (req,res)=>{
 res.render("./users/signUp.ejs")
 }
 
-module.exports.signup= async (req,res)=>{
+module.exports.signup= async (req,res,next)=>{
     try{
     let { username, email, password } = req.body;
     const newUser= new User({ email , username });
@@ -12,10 +12,15 @@ module.exports.signup= async (req,res)=>{
     console.log(registeredUser);
     req.login(registeredUser,(err)=>{
         if(err){
-            next(err);
+            return next(err);
         }
        req.flash("success","Welcome to WanderLust!"); 
-       res.redirect("/listings"); 
+        req.session.save((saveErr) => {
+             if(saveErr){
+                 return next(saveErr);
+             }
+             return res.redirect("/listings");
+        });
     });
 
     } catch(err){
@@ -28,10 +33,15 @@ module.exports.renderLoginForm= (req,res)=>{
     res.render("./users/login.ejs");
 }
 
-module.exports.login= async(req,res)=>{
+module.exports.login= (req,res,next)=>{
     req.flash("success","Welcome back to wanderLust!");
     let redirectUrl= res.locals.redirectUrl || "/listings";
-    res.redirect(redirectUrl);
+    req.session.save((err) => {
+        if(err){
+            return next(err);
+        }
+        return res.redirect(redirectUrl);
+    });
 }
 
 module.exports.logout= (req,res,next)=>{
@@ -40,6 +50,11 @@ module.exports.logout= (req,res,next)=>{
             return next(err);
         }
         req.flash("success","you are logged out!");
-        res.redirect("/listings");
+        req.session.save((saveErr) => {
+            if(saveErr){
+                return next(saveErr);
+            }
+            return res.redirect("/listings");
+        });
     })
 }
