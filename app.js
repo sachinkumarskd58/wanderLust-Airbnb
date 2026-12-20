@@ -74,6 +74,9 @@ app.use((req, res, next) => {
     next();
 });
 
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 app.use("/listings",listingRouter);
 app.use("/listings/:_id/reviews",reviewRouter);
@@ -82,14 +85,6 @@ app.use("/",userRouter)
 app.all("/{*splat}",(req,res,next) =>{
     next(new ExpressError(404,"Page Not Found!"))
 })
-// app.use((err, req, res, next) => {
-//     if (res.headersSent) {
-//         return next(err);
-//     }
-//     let { statusCode = 500, message = "Something went wrong!" } = err;
-
-//     return res.status(statusCode).render("error.ejs", { message });
-// });
 app.use((err, req, res, next) => {
     console.log("ERROR MESSAGE:", err.message);
     console.log("ERROR STACK:", err.stack);
@@ -99,7 +94,8 @@ app.use((err, req, res, next) => {
         return next(err);
     }
 
-    return res.status(500).send(err.stack);
+    const { statusCode = 500, message = "Something went wrong!" } = err;
+    return res.status(statusCode).render("error.ejs", { message });
 });
 
 async function startServer() {
