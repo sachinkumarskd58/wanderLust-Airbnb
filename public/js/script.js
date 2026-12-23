@@ -15,4 +15,14 @@
       form.classList.add('was-validated')
     }, false)
   })
+
+  const navbarCollapse = document.querySelector('#navbarNavAltMarkup')
+  if (navbarCollapse && window.bootstrap) {
+    navbarCollapse.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        const collapse = window.bootstrap.Collapse.getInstance(navbarCollapse)
+        if (collapse) collapse.hide()
+      })
+    })
+  }
 })()

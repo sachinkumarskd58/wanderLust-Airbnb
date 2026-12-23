@@ -4,23 +4,51 @@ const mapToken=process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index= async (req,res)=>{
-    const allListings=await Listing.find({});
-    res.render("./listings/index.ejs",{allListings}); 
+    const search = req.query.search?.trim();
+    let allListings;
+
+    if (search) {
+        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const searchPattern = new RegExp(escapedSearch, "i");
+        allListings = await Listing.find({
+            $or: [
+                { location: searchPattern },
+                { country: searchPattern }
+            ]
+        });
+    } else {
+        allListings = await Listing.find({});
+    }
+
+    res.render("./listings/index.ejs", {
+        allListings,
+        searchTerm: search || ""
+    });
 };
 
 module.exports.renderNewForm=  (req,res)=>{
     res.render("./listings/new.ejs");
 };
+module.exports.showListing = async (req, res) => {
+    const { _id } = req.params;
 
-module.exports.showListing= async(req,res)=>{
-    const id=req.params;
-    const listing=await Listing.findById(id).populate({path:"reviews", populate:{path:"author",},}).populate("owner");
-    if(!listing){
-        req.flash("error","Listing you requested for does not exist!");
+    const listing = await Listing.findById(_id)
+        .populate({
+            path: "reviews",
+            populate: {
+                path: "author"
+            }
+        })
+        .populate("owner");
+
+    if (!listing) {
+        req.flash("error", "Listing you requested for does not exist!");
         return res.redirect("/listings");
     }
-    res.render("./listings/show.ejs",{listing});
+
+    return res.render("./listings/show.ejs", { listing });
 };
+
 
 module.exports.createListing= async (req,res,next)=>{
   let response=await geocodingClient
