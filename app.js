@@ -22,6 +22,12 @@ const userRouter =require("./routes/user.js");
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
+app.use((req, res, next) => {
+    res.locals.currUser = null;
+    res.locals.success = [];
+    res.locals.error = [];
+    next();
+});
 app.use(express.static(path.join(__dirname,"public")));
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
@@ -32,6 +38,9 @@ const dbUrl= process.env.ATLASDB_URL;
 
 const store = MongoStore.create({
     mongoUrl: dbUrl,
+    collectionName: "wanderlust_sessions_v2",
+    serialize: JSON.stringify,
+    unserialize: (session) => session,
     crypto: {
         secret: process.env.MONGO_SESSION_SECRET,
         algorithm: "aes-256-gcm",
@@ -93,6 +102,10 @@ app.use((err, req, res, next) => {
     if (res.headersSent) {
         return next(err);
     }
+
+    res.locals.currUser = req.user || res.locals.currUser || null;
+    res.locals.success = res.locals.success || [];
+    res.locals.error = res.locals.error || [];
 
     const { statusCode = 500, message = "Something went wrong!" } = err;
     return res.status(statusCode).render("error.ejs", { message });

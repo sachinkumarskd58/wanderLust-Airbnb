@@ -1,22 +1,35 @@
-const mongoose=require("mongoose");
-const initData=require("./data.js");
-const Listing=require("../models/listing.js");
 
-main().then((res)=>{
-    console.log("conection successfull")
-}).catch((err)=>{
-    console.log(err);
-});
+require("dotenv").config({ path: "../.env" });
 
-async function main() {
-    await mongoose.connect('mongodb://127.0.0.1:27017/wanderLust')
-}   
+const mongoose = require("mongoose");
+const initData = require("./data.js");
+const Listing = require("../models/listing.js");
 
-const initDB= async()=>{
-    await Listing.deleteMany({});
-    initData.data=initData.data.map((obj)=>({...obj,owner:'6b025b7c204c518a203774f8'}));
-    await Listing.insertMany(initData.data);
-    console.log("data was initialised");
-};
+const dbUrl = process.env.ATLASDB_URL;
+
+async function initDB() {
+    try {
+        await mongoose.connect(dbUrl);
+
+        console.log("MongoDB Atlas connected successfully!");
+
+        await Listing.deleteMany({});
+
+        const listings = initData.data.map((obj) => ({
+            ...obj,
+            owner: "6b26248eb65eeda9d99e7d78"
+        }));
+
+        await Listing.insertMany(listings);
+
+        console.log(`${listings.length} listings initialized successfully!`);
+
+    } catch (err) {
+        console.error("Initialization failed:", err);
+    } finally {
+        await mongoose.connection.close();
+        console.log("Database connection closed.");
+    }
+}
 
 initDB();

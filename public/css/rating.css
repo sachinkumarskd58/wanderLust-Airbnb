@@ -195,3 +195,25 @@
   -webkit-transition: background-position .7s;
   transition: background-position .7s;
 }
+
+@media (max-width: 575.98px) {
+  .starability-slot,
+  .starability-result {
+    zoom: 0.8;
+  }
+
+  .starability-slot {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    width: 150px;
+    min-width: 150px;
+    min-height: 30px;
+  }
+
+  .starability-slot > label {
+    flex: 0 0 30px;
+    float: none;
+    margin: 0;
+  }
+}
