@@ -20,6 +20,11 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter =require("./routes/user.js");
 
+const mongoSessionSecret = process.env.MONGO_SESSION_SECRET;
+if (!mongoSessionSecret) {
+    throw new Error("MONGO_SESSION_SECRET must be configured to encrypt MongoDB sessions.");
+}
+
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
 app.use((req, res, next) => {
@@ -38,11 +43,12 @@ const dbUrl= process.env.ATLASDB_URL;
 
 const store = MongoStore.create({
     mongoUrl: dbUrl,
-    collectionName: "wanderlust_sessions_v2",
+    collectionName: "wanderlust_sessions_v4",
     serialize: JSON.stringify,
-    unserialize: (session) => session,
+    unserialize: (session) =>
+        typeof session === "string" ? JSON.parse(session) : session,
     crypto: {
-        secret: process.env.MONGO_SESSION_SECRET,
+        secret: mongoSessionSecret,
         algorithm: "aes-256-gcm",
     },
     touchAfter: 24 * 3600,
@@ -53,7 +59,7 @@ store.on("error",(err)=>{
 });
 
 const sessionOptions = {
-    name: "wanderlust.flash.v2.sid",
+    name: "wanderlust.flash.v4.sid",
     store,
     secret: process.env.SECRET,
     resave: false,
