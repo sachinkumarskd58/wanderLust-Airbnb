@@ -13,30 +13,30 @@ WanderLust is a full-stack travel and accommodation web application inspired by 
 - **Session Management:** Maintain user sessions.
 - **Flash Messages & Validation:** Receive action feedback and validate submitted data.
 
-## 🖼️ Screenshots
+## 📸 Screenshots & App Preview
 
-### Explore Listings
+### 🏡 Explore Listings
 ![WanderLust explore listings](screenshots/explore-listings.png)
 
-### Listing Details
+### 🔎 Listing Details
 ![WanderLust listing details](screenshots/listing-details.png)
 
-### Create a Listing
+### ➕ Create a Listing
 ![WanderLust create listing](screenshots/create-listing.png)
 
-### Edit a Listing
+### ✏️ Edit a Listing
 ![WanderLust edit listing](screenshots/edit-listing.png)
 
-### Reviews
+### ⭐ Reviews & Ratings
 ![WanderLust reviews](screenshots/reviews.png)
 
-### Listing Location Map
+### 📍 Listing Location Map
 ![WanderLust listing location map](screenshots/listing-location-map.png)
 
-### Sign Up
+### 📝 Sign Up
 ![WanderLust sign up](screenshots/sign-up.png)
 
-### Login
+### 🔐 Login
 ![WanderLust login](screenshots/login.png)
 
 ## 🛠️ Tech Stack
